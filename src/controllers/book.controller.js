@@ -2,8 +2,8 @@ import * as bookService from '../services/book.service.js';
 
 export const addBook = async (req, res, next) => {
     try {
-        const book = await bookService.addBook(req.body);
-        return res.json(book);
+        await bookService.addBook(req.body);
+        return res.sendStatus(201);
     } catch (error) {
         return next(error);
     }
