@@ -1,7 +1,7 @@
 import {sequelize} from "../../config/database.js";
 import {DataTypes} from "sequelize";
 
-const Publisher = sequelize.define('publisher', {
+const PublisherModel = sequelize.define('publisher', {
     publisher_name: {
         type: DataTypes.STRING,
         allowNull: false,
@@ -14,4 +14,4 @@ const Publisher = sequelize.define('publisher', {
     tableName: 'publishers',
 })
 
-export default Publisher;
+export default PublisherModel;

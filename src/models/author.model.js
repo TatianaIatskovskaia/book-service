@@ -1,7 +1,7 @@
 import {sequelize} from "../../config/database.js";
 import {DataTypes} from "sequelize";
 
-const Author = sequelize.define('author', {
+const AuthorModel = sequelize.define('author', {
     name: {
         type: DataTypes.STRING,
         allowNull: false,
@@ -21,4 +21,4 @@ const Author = sequelize.define('author', {
     tableName: 'authors',
 })
 
-export default Author;
+export default AuthorModel;

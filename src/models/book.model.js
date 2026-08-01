@@ -20,3 +20,5 @@ const Book = sequelize.define('book', {
 }, {
     tableName: 'books',
 });
+
+export default Book;
