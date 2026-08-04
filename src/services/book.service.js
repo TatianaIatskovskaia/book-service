@@ -203,5 +203,24 @@ export const findPublishersByAuthor = async (author) => {
 };
 
 export const removeAuthor = async (author) => {
-    // TODO
+    const transaction = await sequelize.transaction();
+    try {
+        const a = await bookRepository.findAuthorByID(author, {
+            transaction,
+            attributes: {
+                exclude: ['createdAt', 'updatedAt', 'birth_date'],
+                include: ['name', [sequelize.col('birth_date'), 'birthDate']]
+            }
+        });
+        if (!a) {
+            throw new Error(`Author with name ${author} not found`);
+        }
+        await a.destroy({transaction});
+        await transaction.commit();
+        return a;
+    } catch (e) {
+        await transaction.rollback();
+        console.log('Error removing author:', e);
+        throw e;
+    }
 };
