@@ -215,6 +215,8 @@ export const removeAuthor = async (author) => {
         if (!a) {
             throw new Error(`Author with name ${author} not found`);
         }
+        const books = await a.getBooks({transaction});
+        await Promise.all(books.map(book => book.destroy({transaction})));
         await a.destroy({transaction});
         await transaction.commit();
         return a;
