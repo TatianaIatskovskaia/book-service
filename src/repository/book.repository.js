@@ -4,13 +4,13 @@ export const addBook = async (book, options = {}) => await Book.create(book, opt
 
 export const findBookByISBN = async (isbn, options = {}) => await Book.findByPk(isbn, options);
 
-export const findPublisherByISBN = async (isbn, options = {}) => await Publisher.findByPk(isbn, options);
+export const findPublisherByID = async (id, options = {}) => await Publisher.findByPk(id, options);
 
 export const addPublisher = async (publisher, options = {}) => await Publisher.create({
     publisher_name: publisher
 }, options);
 
-export const findAuthorByISBN = async (isbn, options = {}) => await Author.findByPk(isbn, options);
+export const findAuthorByID = async (id, options = {}) => await Author.findByPk(id, options);
 
 export const addAuthor = async (author, options = {}) => await Author.create({
     name: author.name,

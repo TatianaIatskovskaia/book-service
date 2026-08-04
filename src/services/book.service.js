@@ -11,14 +11,14 @@ export const addBook = async (book) => {
             throw new Error('Book already exists');
         }
         //create or find publisher
-        let publisher = await bookRepository.findPublisherByISBN(book.publisher, {transaction: t})
+        let publisher = await bookRepository.findPublisherByID(book.publisher, {transaction: t})
         if (!publisher) {
             await bookRepository.addPublisher(book.publisher, {transaction: t});
         }
         //create or find authors
         const authors = [];
         for (const a of book.authors) {
-            let author = await bookRepository.findAuthorByISBN(a.name, {transaction: t});
+            let author = await bookRepository.findAuthorByID(a.name, {transaction: t});
             if (!author) {
                 author = await bookRepository.addAuthor(a, {transaction: t});
             }
@@ -130,7 +130,7 @@ export const updateBook = async (isbn, title) => {
 };
 
 export const findBooksByAuthor = async (author) => {
-    const a = await bookRepository.findAuthorByISBN(author);
+    const a = await bookRepository.findAuthorByID(author);
     if (!a) {
         throw new Error(`Author with name ${author} not found`);
     }
@@ -156,7 +156,7 @@ export const findBooksByAuthor = async (author) => {
 };
 
 export const findBookByPublisher = async (publisher) => {
-    if (!await bookRepository.findPublisherByISBN(publisher)) {
+    if (!await bookRepository.findPublisherByID(publisher)) {
         throw new Error(`Publisher with name ${publisher} not found`);
     }
     return await bookRepository.findBooks({
@@ -194,7 +194,12 @@ export const findBookAuthors = async (isbn) => {
     });
 }
 export const findPublishersByAuthor = async (author) => {
-    // TODO
+    const a = await bookRepository.findAuthorByID(author);
+    if (!a) {
+        throw new Error(`Author with name ${author} not found`);
+    }
+    const books = await a.getBooks();
+    return [...new Set(books.map(book => book.publisher))];
 };
 
 export const removeAuthor = async (author) => {
