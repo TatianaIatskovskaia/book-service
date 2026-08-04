@@ -18,3 +18,7 @@ export const addAuthor = async (author, options = {}) => await Author.create({
 }, options);
 
 export const findBooks = async (options = {}) => await Book.findAll(options);
+
+export const booksSummary = async (field, functionName, options = {}) => {
+    return await Book.aggregate(field, functionName, options)
+};

@@ -198,7 +198,7 @@ export const findPublishersByAuthor = async (author) => {
     if (!a) {
         throw new Error(`Author with name ${author} not found`);
     }
-    const books = await bookRepository.findBooks({
+    const publishers = await bookRepository.booksSummary('publisher', 'DISTINCT', {
         include: {
             model: Author,
             as: 'authors',
@@ -207,11 +207,9 @@ export const findPublishersByAuthor = async (author) => {
                 attributes: []
             }
         },
-        attributes: ['publisher'],
-        group: ['publisher'],
-        raw: true
+        plain: false
     })
-    return books.map(book => book.publisher);
+    return publishers.map(publisher => publisher.DISTINCT);
 };
 
 export const removeAuthor = async (author) => {
