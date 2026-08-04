@@ -4,8 +4,6 @@ export const addBook = async (book, options = {}) => await Book.create(book, opt
 
 export const findBookByISBN = async (isbn, options = {}) => await Book.findByPk(isbn, options);
 
-// export const removeBook = async isbn => await Book.destroy({where: {isbn}});
-
 export const findPublisherByISBN = async (isbn, options = {}) => await Publisher.findByPk(isbn, options);
 
 export const addPublisher = async (publisher, options = {}) => await Publisher.create({
