@@ -1,6 +1,7 @@
 import * as bookRepository from '../repository/book.repository.js';
 import {Author} from "../models/index.js";
 import {sequelize} from "../../config/database.js";
+import {QueryTypes} from "sequelize";
 
 export const addBook = async (book) => {
     const t = await sequelize.transaction();
@@ -198,18 +199,16 @@ export const findPublishersByAuthor = async (author) => {
     if (!a) {
         throw new Error(`Author with name ${author} not found`);
     }
-    const publishers = await bookRepository.booksSummary('publisher', 'DISTINCT', {
-        include: {
-            model: Author,
-            as: 'authors',
-            where: {name: author},
-            through: {
-                attributes: []
-            }
-        },
-        plain: false
+    const publishers = await sequelize.query(`
+        SELECT DISTINCT b.publisher 
+           FROM  books b 
+               JOIN books_authors ba  ON b.isbn = ba.isbn 
+           WHERE ba.author_name = :name;
+    `, {
+        type: QueryTypes.SELECT,
+        replacements: {name: author},
     })
-    return publishers.map(publisher => publisher.DISTINCT);
+    return publishers.map(p => p.publisher);
 };
 
 export const removeAuthor = async (author) => {
