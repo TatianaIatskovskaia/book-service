@@ -198,8 +198,20 @@ export const findPublishersByAuthor = async (author) => {
     if (!a) {
         throw new Error(`Author with name ${author} not found`);
     }
-    const books = await a.getBooks();
-    return [...new Set(books.map(book => book.publisher))];
+    const books = await bookRepository.findBooks({
+        include: {
+            model: Author,
+            as: 'authors',
+            where: {name: author},
+            through: {
+                attributes: []
+            }
+        },
+        attributes: ['publisher'],
+        group: ['publisher'],
+        raw: true
+    })
+    return books.map(book => book.publisher);
 };
 
 export const removeAuthor = async (author) => {
