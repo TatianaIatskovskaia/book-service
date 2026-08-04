@@ -14,10 +14,10 @@ const router = Router();
 router.post('/book', validate('addBook'), addBook);
 router.get('/book/:isbn', findBookByISBN);
 router.delete('/book/:isbn', removeBook);
-router.patch('book/:isbn/title/:title', updateBook);
+router.patch('/book/:isbn/title/:title', updateBook);
 router.get('/books/author/:author', findBooksByAuthor);
 router.get('/books/publisher/:publisher', findBookByPublisher);
-router.get('/book/:isbn', findBookAuthors);
+router.get('/authors/book/:isbn', findBookAuthors);
 router.get('/publishers/author/:author', findPublishersByAuthor);
 router.delete('/author/:author', removeAuthor);
 

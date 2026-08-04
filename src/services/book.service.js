@@ -52,7 +52,7 @@ export const findBookByISBN = async (isbn) => {
             },
             attributes: {
                 exclude: ['createdAt', 'updatedAt', 'birth_date'],
-                include: ['name', [sequelize.col('birth_date'), 'birhtDate']]
+                include: ['name', [sequelize.col('birth_date'), 'birthDate']]
             }
         }
     });
@@ -77,7 +77,7 @@ export const removeBook = async (isbn) => {
                 },
                 attributes: {
                     exclude: ['createdAt', 'updatedAt', 'birth_date'],
-                    include: ['name', [sequelize.col('birth_date'), 'birhtDate']]
+                    include: ['name', [sequelize.col('birth_date'), 'birthDate']]
                 }
             },
             transaction
@@ -96,21 +96,103 @@ export const removeBook = async (isbn) => {
 };
 
 export const updateBook = async (isbn, title) => {
-    // TODO
+    const transaction = await sequelize.transaction();
+    try {
+        const book = await bookRepository.findBookByISBN(isbn, {
+            attributes: {
+                exclude: ['createdAt', 'updatedAt']
+            },
+            include: {
+                model: Author,
+                as: 'authors',
+                through: {
+                    attributes: []
+                },
+                attributes: {
+                    exclude: ['createdAt', 'updatedAt', 'birth_date'],
+                    include: ['name', [sequelize.col('birth_date'), 'birthDate']]
+                }
+            },
+            transaction
+        });
+        if (!book) {
+            throw new Error(`Book with ${isbn} not found`);
+        }
+        book.title = title;
+        await book.update({transaction});
+        await transaction.commit();
+        return book;
+    } catch (e) {
+        await transaction.rollback();
+        console.log('Error updating book:', e);
+        throw e;
+    }
 };
 
 export const findBooksByAuthor = async (author) => {
-    // TODO
+    const a = await bookRepository.findAuthorByISBN(author);
+    if (!a) {
+        throw new Error(`Author with name ${author} not found`);
+    }
+    return await a.getBooks({
+        attributes: {
+            exclude: ['createdAt', 'updatedAt']
+        },
+        joinTableAttributes: [],
+        include: [
+            {
+                model: Author,
+                as: 'authors',
+                through: {
+                    attributes: []
+                },
+                attributes: {
+                    exclude: ['createdAt', 'updatedAt', 'birth_date'],
+                    include: ['name', [sequelize.col('birth_date'), 'birthDate']]
+                }
+            }
+        ]
+    });
 };
 
 export const findBookByPublisher = async (publisher) => {
-    // TODO
+    if (!await bookRepository.findPublisherByISBN(publisher)) {
+        throw new Error(`Publisher with name ${publisher} not found`);
+    }
+    return await bookRepository.findBooks({
+        where: {publisher},
+        attributes: {
+            exclude: ['createdAt', 'updatedAt']
+        },
+        include: [
+            {
+                model: Author,
+                as: 'authors',
+                through: {
+                    attributes: []
+                },
+                attributes: {
+                    exclude: ['createdAt', 'updatedAt', 'birth_date'],
+                    include: ['name', [sequelize.col('birth_date'), 'birthDate']]
+                }
+            }
+        ]
+    })
 };
 
 export const findBookAuthors = async (isbn) => {
-    // TODO
-};
-
+    const book = await bookRepository.findBookByISBN(isbn);
+    if (!book) {
+        throw new Error(`Book with ${isbn} not found`);
+    }
+    return await book.getAuthors({
+        attributes: {
+            exclude: ['createdAt', 'updatedAt', 'birth_date'],
+            include: ['name', [sequelize.col('birth_date'), 'birthDate']]
+        },
+        joinTableAttributes: [],
+    });
+}
 export const findPublishersByAuthor = async (author) => {
     // TODO
 };

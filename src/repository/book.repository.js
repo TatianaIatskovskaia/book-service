@@ -16,3 +16,5 @@ export const addAuthor = async (author, options = {}) => await Author.create({
     name: author.name,
     birth_date: new Date(author.birthDate)
 }, options);
+
+export const findBooks = async (options = {}) => await Book.findAll(options);
